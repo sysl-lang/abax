@@ -627,7 +627,7 @@ private worksheet_xml(s: Sheet, strings: *Buf[string], index: *Map[string, int])
     for (k, _) in s.cells
         keys.push(k)
 
-    sort(keys.view())
+    sort(keys.view_mut())
 
     var w = xml_writer()
 
@@ -690,7 +690,7 @@ private write_widths(s: Sheet, w: *XmlWriter)
 
     if cols.len() == 0 then return
 
-    sort(cols.view())
+    sort(cols.view_mut())
     w.open("cols")
 
     var i: usize = 0

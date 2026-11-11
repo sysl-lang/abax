@@ -78,7 +78,7 @@ private stored(s: Sheet) -> Buf[long]
     for (k, _) in s.cells
         keys.push(k)
 
-    sort(keys.view())
+    sort(keys.view_mut())
     keys
 end stored
 
