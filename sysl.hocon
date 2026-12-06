@@ -8,7 +8,7 @@
 // as bytes. The application, a window with a menu, a formula bar and the grid, is the workspace member
 // in `app/`, so a program taking the library does not take SDL with it; `cli/` is `abax-cli`, which
 // prints and converts files.
-package { name = "abax", version = "0.1.1", sysl = "0.10.0" }
+package { name = "abax", version = "0.1.2", sysl = "0.10.0" }
 
 optimization = "2"
 
