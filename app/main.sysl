@@ -108,7 +108,7 @@ main(args: []string) -> Result[unit, string]
 
     if !surf.write_png(shot) then return Err(s"${shot} could not be written")
 
-    print(s"wrote ${shot}: ${m.address()} ${m.status()}")
+    println(s"wrote ${shot}: ${m.address()} ${m.status()}")
     Ok(())
 end main
 

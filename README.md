@@ -27,10 +27,10 @@ s.set("A1", "4").unwrap()
 s.set("A2", "=A1^2/2").unwrap()
 s.set("A3", "=IF(A2>5,\"big\",\"small\")&\" \"&SUM(A1:A2)").unwrap()
 
-print(s.display("A3"))      // big 12
+println(s.display("A3"))      // big 12
 s.set("A1", "1").unwrap()
-print(s.display("A3"))      // small 1.5
-print(s.formula("A2").unwrap())     // =A1^2/2
+println(s.display("A3"))      // small 1.5
+println(s.formula("A2").unwrap())     // =A1^2/2
 ```
 
 ```

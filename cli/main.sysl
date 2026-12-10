@@ -40,7 +40,7 @@ main(args: []string) -> Result[unit, string]
         if words.len() != 2 then return Err(USAGE)
 
         for line in dump(open(words[1], formulas)?)
-            print(line)
+            println(line)
 
         return Ok(())
 
@@ -55,7 +55,7 @@ main(args: []string) -> Result[unit, string]
         i += 2
 
     for line in show(s, cells)
-        print(line)
+        println(line)
 
     Ok(())
 end main
