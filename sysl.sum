@@ -8,6 +8,7 @@ github.com/sysl-lang/miniz v0.3.2 sha256:d522e97c89c010dad95ff319c0cbfc0c04d5df3
 github.com/sysl-lang/miniz v0.3.3 sha256:1fc16541d12394a9b8904c67220f427d10b6b933da22784d9775e9006195443f
 github.com/sysl-lang/parsing v0.14.1 sha256:a8da830d00560772bc997c0f58d61d22a65fdcabd66c95c685528eb241c08038
 github.com/sysl-lang/parsing v0.14.2 sha256:6a71afa1772c34482ca86d0d1af334e49f2fc19cf88356028b86b17335a42bcb
+github.com/sysl-lang/parsing v0.15.3 sha256:1627f4e53695db87ee6b25845f91ad123e64f46cedb8e20f2facf55ca1810cee
 github.com/sysl-lang/plutovg v0.2.6 sha256:daef22f6d3f1cf301052abc013ffa5634f2b9b3601dd5001a82ef25be4a584e2
 github.com/sysl-lang/plutovg v0.2.8 sha256:9f0ff7c5a277fbcedacb7734339d564813577bbec346bd1731be4a1f819b1532
 github.com/sysl-lang/png v0.2.3 sha256:dfca3904935431bf4a72eb3335971b4944ee02489d443b064b507f610f0e6ebe
@@ -31,5 +32,6 @@ github.com/sysl-lang/toml v0.1.4 sha256:459fd45c4d0a721e67b2ecca417732f1a726bf38
 github.com/sysl-lang/toml v0.1.6 sha256:595e3811bb96904c8f3496a14c4afc175cea6e28810dfb983bb6df6f49ba0728
 github.com/sysl-lang/xml v0.1.1 sha256:a101de73b2ba5a401ed9723f244909fc0102703baa883ccf1241f707c61e56a5
 github.com/sysl-lang/xml v0.1.2 sha256:1ae036bc918487e493a3523bebd133b93ecdc9ef5f4c837c861d0e8facc17a8a
+github.com/sysl-lang/xml v0.2.0 sha256:79340de4cb2a7b06ec70fcac030a08378e63b30bd33eb55728a42bf208d2d0fc
 github.com/sysl-lang/zip v0.1.0 sha256:6ecd158ef577eb0d50eb29827ec6d77c42bc6eaafd2096002cb75ad3eaf617e6
 github.com/sysl-lang/zip v0.1.1 sha256:709c5185370f1b46beaef9d80fda919c32be0d188cd2566b67cac4d8aec78ddb

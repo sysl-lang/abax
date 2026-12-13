@@ -35,7 +35,7 @@ println(s.formula("A2").unwrap())     // =A1^2/2
 
 ```
 dependencies {
-  abax { git = "github.com/sysl-lang/abax", version = "0.1.2" }
+  abax { git = "github.com/sysl-lang/abax", version = "0.2.0" }
 }
 ```
 

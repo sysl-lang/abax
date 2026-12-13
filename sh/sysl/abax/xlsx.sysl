@@ -5,7 +5,7 @@ import sysl.container.{Map, map}
 import sysl.slices.sort
 import sysl.text.{parse_int, parse_long_base, str_builder, to_upper}
 import sh.sysl.zip.{Archive, open as zip_open, writer as zip_writer}
-import sh.sysl.xml.{Attr, Element, Event, XmlWriter, parse_bytes, reader, text_of, writer as xml_writer}
+import sh.sysl.xml.{Attr, Event, Tree, XmlWriter, parse_bytes, reader, text_of, writer as xml_writer}
 
 // `.xlsx`, Office Open XML's spreadsheet package: a zip of XML parts, read and written as bytes.
 //
@@ -60,17 +60,17 @@ read_xlsx(bytes: []const u8) -> Result[Loaded, string]
         for (_, rel) in top
             if rel.0.ends_with("/officeDocument") then book_part = rel.1
 
-    val book = part_tree(zip, book_part)?
+    val (book, book_root) = part_tree(zip, book_part)?
     val rels = relations(zip, book_part)?
-    val sheets = book.child("sheets") match
-        Some(e) -> e.elements_named("sheet")
+    val sheets = book.child(book_root, "sheets") match
+        Some(e) -> book.elements_named(e, "sheet")
         None -> buf()
 
     if sheets.len() == 0 then return Err(s"${book_part} names no sheet")
 
     val first = sheets[0]
-    val name = first.attr("name").unwrap_or("Sheet1")
-    val id = relation_id(first) match
+    val name = book.attr(first, "name").unwrap_or("Sheet1")
+    val id = relation_id(book, first) match
         Some(got) -> got
         None -> return Err(s"${book_part}: the sheet '${name}' has no relationship id")
     val sheet_part = rels.get(id) match
@@ -83,7 +83,7 @@ read_xlsx(bytes: []const u8) -> Result[Loaded, string]
         var others = ""
 
         for i in 1..<sheets.len()
-            others = others + (if i > 1 then ", " else "") + "'" + sheets[i].attr("name").unwrap_or("?") + "'"
+            others = others + (if i > 1 then ", " else "") + "'" + book.attr(sheets[i], "name").unwrap_or("?") + "'"
 
         notes.push(s"only the first sheet, '${name}', was read, since abax has one sheet; left out: ${others}")
 
@@ -108,11 +108,15 @@ private part_bytes(zip: Archive, part: string) -> Result[Buf[u8], string]
     zip.read(e).map_err(err -> s"${part}: ${err}")
 end part_bytes
 
-private part_tree(zip: Archive, part: string) -> Result[&Element, string]
+// A part's tree and its document element.
+private part_tree(zip: Archive, part: string) -> Result[(Tree, usize), string]
     val bytes = part_bytes(zip, part)?
-    val doc = parse_bytes(bytes.view()).map_err(e -> s"${part}: ${e}")?
+    val t = parse_bytes(bytes.view()).map_err(e -> s"${part}: ${e}")?
+    val root = t.document_element() match
+        Some(i) -> i
+        None -> return Err(s"${part}: it has no root element")
 
-    Ok(doc.root)
+    Ok((t, root))
 end part_tree
 
 // A part's relationships, by id: each one's type and the part it points at, as a name inside the
@@ -124,15 +128,15 @@ private relations(zip: Archive, part: string) -> Result[Map[string, (string, str
 
     if zip.find(rels_part).is_none() then return Ok(out)
 
-    val root = part_tree(zip, rels_part)?
+    val (t, root) = part_tree(zip, rels_part)?
 
-    for r in root.elements_named("Relationship")
-        if r.attr("TargetMode").unwrap_or("") == "External" then continue
+    for r in t.elements_named(root, "Relationship")
+        if t.attr(r, "TargetMode").unwrap_or("") == "External" then continue
 
-        val id = r.attr("Id").unwrap_or("")
-        val target = r.attr("Target").unwrap_or("")
+        val id = t.attr(r, "Id").unwrap_or("")
+        val target = t.attr(r, "Target").unwrap_or("")
 
-        out.put(id, (r.attr("Type").unwrap_or(""), resolve(dir, target)))
+        out.put(id, (t.attr(r, "Type").unwrap_or(""), resolve(dir, target)))
 
     Ok(out)
 end relations
@@ -176,8 +180,8 @@ private resolve(dir: string, target: string) -> string
 end resolve
 
 // A `<sheet>`'s `r:id`, whatever the prefix and whichever namespace (transitional or strict) it is in.
-private relation_id(e: &Element) -> Option[string]
-    for a in e.attrs
+private relation_id(t: Tree, i: usize) -> Option[string]
+    for a in t.nodes[i].attrs
         if a.name.local == "id" && a.name.ns.len > 0 then return Some(a.value)
 
     None
@@ -186,18 +190,18 @@ end relation_id
 // The shared-string table: each `<si>`'s text, plain or the runs of rich text run together, without
 // the phonetic guides some East Asian text carries.
 private shared_strings(zip: Archive, part: string) -> Result[Buf[string], string]
-    val root = part_tree(zip, part)?
+    val (tree, root) = part_tree(zip, part)?
     var out: Buf[string] = buf()
 
-    for si in root.elements_named("si")
-        si.child("t") match
-            Some(t) -> out.push(unescaped(t.text()))
+    for si in tree.elements_named(root, "si")
+        tree.child(si, "t") match
+            Some(t) -> out.push(unescaped(tree.text_content(t)))
             None ->
                 var sb = str_builder()
 
-                for run in si.elements_named("r")
-                    run.child("t") match
-                        Some(t) -> sb.push(t.text())
+                for run in tree.elements_named(si, "r")
+                    tree.child(run, "t") match
+                        Some(t) -> sb.push(tree.text_content(t))
                         None -> ()
 
                 out.push(unescaped(sb.finish()))
