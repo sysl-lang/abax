@@ -1,14 +1,14 @@
 // abax — a spreadsheet: cells holding values and formulas, recalculated in dependency order.
 //
 //     dependencies {
-//       abax { git = "github.com/sysl-lang/abax", version = "0.2.0" }
+//       abax { git = "github.com/sysl-lang/abax", version = "0.2.1" }
 //     }
 //
 // The library is `sh.sysl.abax` and needs nothing but an allocator: it reads and writes CSV and `.xlsx`
 // as bytes. The application, a window with a menu, a formula bar and the grid, is the workspace member
 // in `app/`, so a program taking the library does not take SDL with it; `cli/` is `abax-cli`, which
 // prints and converts files.
-package { name = "abax", version = "0.2.0", sysl = "0.20.0" }
+package { name = "abax", version = "0.2.1", sysl = "0.21.2" }
 
 optimization = "2"
 
@@ -22,6 +22,6 @@ requires {
 // The formula parser runs on the Pratt loop and the token cursor; an `.xlsx` is a zip of XML parts.
 dependencies {
   parsing { git = "github.com/sysl-lang/parsing", version = "0.15.3" }
-  zip     { git = "github.com/sysl-lang/zip", version = "0.1.1" }
+  zip     { git = "github.com/sysl-lang/zip", version = "0.1.2" }
   xml     { git = "github.com/sysl-lang/xml", version = "0.2.0" }
 }
