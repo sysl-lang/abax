@@ -6,7 +6,7 @@
 package {
   name    = "abax-app"
   version = "0.1.2"
-  sysl    = "0.21.2"
+  sysl    = "0.22.0"
 }
 
 optimization = "2"
@@ -21,7 +21,7 @@ requires {
 
 dependencies {
   abax       { workspace = true }
-  syslui     { git = "github.com/sysl-lang/syslui",     version = "0.2.11" }
-  syslui-sdl { git = "github.com/sysl-lang/syslui-sdl", version = "0.2.40" }
+  syslui     { git = "github.com/sysl-lang/syslui",     version = "0.2.12" }
+  syslui-sdl { git = "github.com/sysl-lang/syslui-sdl", version = "0.2.42" }
   plutovg    { git = "github.com/sysl-lang/plutovg",    version = "0.2.9" }
 }

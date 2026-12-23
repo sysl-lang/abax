@@ -311,6 +311,61 @@ escaping()
     assert_eq(m.sheet.display("A1"), "keep")
     assert_eq(m.bar.read(), "keep")
 
+private chord(t: string, shift: bool = false, ctrl: bool = false, alt: bool = false, cmd: bool = false) -> Press =
+    press(Key.Typed(t), shift, ctrl, alt, cmd)
+
+@test("a chord nothing takes types nothing and leaves the cell alone")
+unclaimed_chords()
+    val m = model()
+    var c = recorder()
+
+    m.sheet.set("A1", "keep").unwrap()
+    m.sync()
+    keys(m, &c, [chord("b", ctrl = true), chord("b", cmd = true), chord("i", ctrl = true)])
+    keys(m, &c, [chord("B", shift = true, ctrl = true), chord("B", shift = true, cmd = true)])
+    keys(m, &c, [chord("b", alt = true), chord("b", ctrl = true, alt = true)])
+    assert(!m.editing)
+    assert_eq(m.address(), "A1")
+    assert_eq(m.sheet.display("A1"), "keep")
+    assert_eq(m.bar.read(), "keep")
+
+@test("plain, shifted and Option-composed letters start a cell over")
+letters_start_a_cell()
+    for p in [typed("b"), chord("B", shift = true), typed("å"), typed("€")]
+        val m = model()
+
+        m.key(p)
+        assert(m.editing && m.entering)
+        m.key(press(Key.Enter))
+        assert(m.sheet.value("A1") != Value.Empty)
+
+    val m = model()
+
+    m.key(chord("B", shift = true))
+    assert_eq(m.text, "B")
+
+@test("a chord while typing leaves the text, the caret and point mode as they are")
+chords_while_typing()
+    val m = model()
+
+    m.key(typed("="))
+    m.key(press(Key.Right))
+    assert_eq(m.text, "=B1")
+
+    for p in [chord("b", ctrl = true), chord("c", cmd = true), chord("B", shift = true, cmd = true)]
+        m.key(p)
+
+    assert_eq(m.text, "=B1")
+    assert_eq(m.bar.read(), "=B1")
+
+    // Still pointing: the next arrow moves the reference rather than finishing the cell.
+    m.key(press(Key.Right))
+    assert(m.editing)
+    assert_eq(m.text, "=C1")
+
+    m.key(typed("+å"))
+    assert_eq(m.text, "=C1+å")
+
 @test("Delete and Backspace empty every selected cell and nothing else")
 clearing()
     val m = model()

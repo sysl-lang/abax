@@ -351,7 +351,8 @@ struct Model
 
     private move_key(*self, p: Press)
         p.key match
-            Key.Typed(t) -> self.begin(t, true)
+            // A chord nothing claimed is `Typed` too, and it is not text.
+            Key.Typed(t) -> if p.is_text then self.begin(t, true)
             Key.Left -> if p.ctrl then self.leap(-1, 0, p.shift) else self.step(-1, 0, p.shift)
             Key.Right -> if p.ctrl then self.leap(1, 0, p.shift) else self.step(1, 0, p.shift)
             Key.Up -> if p.ctrl then self.leap(0, -1, p.shift) else self.step(0, -1, p.shift)
@@ -386,6 +387,8 @@ struct Model
             Key.Right -> self.arrow(p, 1, 0)
             Key.Up -> self.arrow(p, 0, -1)
             Key.Down -> self.arrow(p, 0, 1)
+            // A chord nothing claimed changes nothing, so it does not end point mode either.
+            Key.Typed(_) if !p.is_text -> ()
             _ -> self.typed(p)
 
     // An arrow while typing: it finishes a cell typed over and moves, and moves the caret in a cell
